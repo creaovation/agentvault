@@ -7,6 +7,14 @@ import IntegrationsSection from "@/components/IntegrationsSection";
 
 export default function Home() {
   const [hoveredFeature, setHoveredFeature] = useState<number | null>(null);
+  
+  const handleNavigateToDemo = () => {
+    window.location.href = '/demo';
+  };
+  
+  const handleStartFreeTrial = () => {
+    window.location.href = '/demo';
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -58,10 +66,10 @@ export default function Home() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4">
-              <Button size="lg" className="bg-gradient-to-r from-primary to-secondary hover:shadow-lg transition-all">
+              <Button size="lg" className="bg-gradient-to-r from-primary to-secondary hover:shadow-lg transition-all" onClick={handleStartFreeTrial}>
                 Start Free Trial <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
-              <Button size="lg" variant="outline">
+              <Button size="lg" variant="outline" onClick={handleNavigateToDemo}>
                 Watch Demo
               </Button>
             </div>

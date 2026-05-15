@@ -40,6 +40,9 @@
 - [x] Fix App.tsx route path (backslash to forward slash)
 - [x] Add Vite proxy config for /api -> localhost:3001
 - [x] Rewrite Demo.tsx to use fetch() instead of broken tRPC imports
+- [x] Add onClick handlers to Home.tsx buttons (Start Free Trial, Watch Demo)
+- [x] Verify all Demo page tabs work (Register Agent, Approval Queue, Audit Trail, Cost Tracking)
+- [x] Verify all API calls work (Refresh Data, Register Agent, Simulate Cost, Verify Chain Integrity)
 
 ## Testing
 - [x] Vitest test suite for all Express API endpoints (13 tests passing)
