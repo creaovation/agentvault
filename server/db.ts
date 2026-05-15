@@ -1,7 +1,8 @@
 import { eq, and, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, agents, approvalRequests, approvals, auditLogs, agentPassports, costTracking } from "../drizzle/schema";
-import { ENV } from './_core/env';
+// ENV helper not available; use process.env directly
+const ENV = { ownerOpenId: process.env.OWNER_OPEN_ID || '' };
 import { createHash } from 'crypto';
 import { nanoid } from 'nanoid';
 
@@ -220,8 +221,8 @@ export async function submitApproval(requestId: string, approvalData: {
   // Update the approval request
   const request = await getApprovalRequest(requestId);
   if (request) {
-    const newApprovals = approvalData.decision === 'approved' ? request.currentApprovals + 1 : request.currentApprovals;
-    const newStatus = newApprovals >= request.requiredApprovals ? 'approved' : 'pending';
+    const newApprovals = approvalData.decision === 'approved' ? (request.currentApprovals ?? 0) + 1 : (request.currentApprovals ?? 0);
+    const newStatus = newApprovals >= (request.requiredApprovals ?? 1) ? 'approved' : 'pending';
 
     await db.update(approvalRequests)
       .set({
@@ -300,13 +301,16 @@ export async function getAuditLogs(agentId?: string, limit: number = 50) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  let query = db.select().from(auditLogs);
-
   if (agentId) {
-    query = query.where(eq(auditLogs.agentId, agentId));
+    return await db.select().from(auditLogs)
+      .where(eq(auditLogs.agentId, agentId))
+      .orderBy(desc(auditLogs.createdAt))
+      .limit(limit);
   }
 
-  return await query.orderBy(desc(auditLogs.createdAt)).limit(limit);
+  return await db.select().from(auditLogs)
+    .orderBy(desc(auditLogs.createdAt))
+    .limit(limit);
 }
 
 // ============== COST TRACKING FUNCTIONS ==============
@@ -343,11 +347,11 @@ export async function getAgentCosts(agentId: string, month?: string) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  let query = db.select().from(costTracking).where(eq(costTracking.agentId, agentId));
-
   if (month) {
-    query = query.where(eq(costTracking.month, month));
+    return await db.select().from(costTracking)
+      .where(and(eq(costTracking.agentId, agentId), eq(costTracking.month, month)));
   }
 
-  return await query;
+  return await db.select().from(costTracking)
+    .where(eq(costTracking.agentId, agentId));
 }
