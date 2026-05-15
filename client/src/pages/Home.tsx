@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle2, Shield, TrendingDown, Eye, Lock, BarChart3 } from "lucide-react";
 import { useState } from "react";
 import InteractiveDemo from "@/components/InteractiveDemo";
+import CaseStudyCarousel from "@/components/CaseStudyCarousel";
 
 export default function Home() {
   const [hoveredFeature, setHoveredFeature] = useState<number | null>(null);
@@ -21,6 +22,7 @@ export default function Home() {
             <a href="#features" className="text-sm hover:text-primary transition-colors">Features</a>
             <a href="#crux" className="text-sm hover:text-primary transition-colors">The Crux</a>
             <a href="#demo" className="text-sm hover:text-primary transition-colors">Try Demo</a>
+            <a href="#case-studies" className="text-sm hover:text-primary transition-colors">Case Studies</a>
             <a href="#cta" className="text-sm hover:text-primary transition-colors">Get Started</a>
             <Button variant="default" size="sm">Sign In</Button>
           </div>
@@ -259,6 +261,11 @@ export default function Home() {
       {/* Interactive Demo Section */}
       <section id="demo" className="border-t border-border">
         <InteractiveDemo />
+      </section>
+
+      {/* Case Study Carousel Section */}
+      <section id="case-studies" className="border-t border-border">
+        <CaseStudyCarousel />
       </section>
 
       {/* CTA Section */}
