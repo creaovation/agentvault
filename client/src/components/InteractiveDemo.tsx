@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
-import { CheckCircle2, Lock, Eye, TrendingDown, Copy, ArrowRight } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CheckCircle2, Lock, Eye, TrendingDown, Copy, ArrowRight, FileText } from "lucide-react";
 import { toast } from "sonner";
+import AuditLogViewer, { AuditLogEntry } from "./AuditLogViewer";
 
 interface AgentPassport {
   id: string;
@@ -18,6 +19,10 @@ interface AgentPassport {
   costPerMonth: number;
 }
 
+const generateHash = () => {
+  return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+};
+
 export default function InteractiveDemo() {
   const [step, setStep] = useState<"form" | "passport">("form");
   const [formData, setFormData] = useState({
@@ -27,6 +32,8 @@ export default function InteractiveDemo() {
     dataAccess: [] as string[],
   });
   const [passport, setPassport] = useState<AgentPassport | null>(null);
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
+  const [activeTab, setActiveTab] = useState<"passport" | "audit">("passport");
 
   const capabilityOptions = [
     "Email Management",
@@ -82,9 +89,11 @@ export default function InteractiveDemo() {
 
     const riskLevel = calculateRiskLevel();
     const costPerMonth = Math.floor(Math.random() * 5000) + 500;
+    const agentId = `AGENT-${Date.now().toString(36).toUpperCase()}`;
+    const creationHash = generateHash();
 
     const newPassport: AgentPassport = {
-      id: `AGENT-${Date.now().toString(36).toUpperCase()}`,
+      id: agentId,
       name: formData.agentName,
       owner: formData.owner,
       capabilities: formData.capabilities,
@@ -95,8 +104,30 @@ export default function InteractiveDemo() {
       costPerMonth,
     };
 
+    // Create initial audit log entry
+    const creationLog: AuditLogEntry = {
+      id: `LOG-${Date.now()}-1`,
+      timestamp: new Date().toISOString(),
+      action: "created",
+      actor: "System Admin",
+      hash: creationHash,
+      previousHash: undefined,
+    };
+
+    // Add approval log
+    const approvalLog: AuditLogEntry = {
+      id: `LOG-${Date.now()}-2`,
+      timestamp: new Date(Date.now() + 1000).toISOString(),
+      action: "approved",
+      actor: "Compliance Officer",
+      hash: generateHash(),
+      previousHash: creationHash,
+    };
+
     setPassport(newPassport);
+    setAuditLogs([creationLog, approvalLog]);
     setStep("passport");
+    setActiveTab("passport");
     toast.success("Immutable Agent Passport created!");
   };
 
@@ -117,6 +148,28 @@ export default function InteractiveDemo() {
       dataAccess: [],
     });
     setPassport(null);
+    setAuditLogs([]);
+    setActiveTab("passport");
+  };
+
+  const handleSimulateChange = () => {
+    if (!passport) return;
+
+    const changeLog: AuditLogEntry = {
+      id: `LOG-${Date.now()}-${auditLogs.length + 1}`,
+      timestamp: new Date().toISOString(),
+      action: "modified",
+      actor: "Operations Team",
+      field: "capabilities",
+      oldValue: passport.capabilities.join(", ") || "None",
+      newValue: [...passport.capabilities, "New Capability"].join(", "),
+      hash: generateHash(),
+      previousHash: auditLogs[auditLogs.length - 1]?.hash,
+    };
+
+    setAuditLogs([...auditLogs, changeLog]);
+    setActiveTab("audit");
+    toast.success("Change tracked in audit log!");
   };
 
   const getRiskColor = (level: string) => {
@@ -241,7 +294,7 @@ export default function InteractiveDemo() {
             </Card>
           </div>
 
-          {/* Passport Display Section */}
+          {/* Passport & Audit Log Display Section */}
           <div className="space-y-6">
             {step === "passport" && passport ? (
               <>
@@ -252,87 +305,113 @@ export default function InteractiveDemo() {
                   </div>
                 </div>
 
-                <Card className="p-8 border-2 border-primary/30 bg-gradient-to-br from-primary/5 to-secondary/5">
-                  <div className="space-y-6">
-                    {/* Header */}
-                    <div className="flex items-start justify-between pb-6 border-b border-border">
-                      <div>
-                        <h3 className="text-2xl font-bold font-poppins mb-1">{passport.name}</h3>
-                        <p className="text-sm text-muted-foreground">Immutable Agent Passport</p>
-                      </div>
-                      <div className={`px-3 py-1 rounded-full text-xs font-semibold ${getRiskColor(passport.riskLevel)}`}>
-                        {passport.riskLevel.toUpperCase()} RISK
-                      </div>
-                    </div>
+                <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "passport" | "audit")} className="space-y-4">
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="passport" className="flex items-center gap-2">
+                      <Lock className="w-4 h-4" />
+                      Passport
+                    </TabsTrigger>
+                    <TabsTrigger value="audit" className="flex items-center gap-2">
+                      <FileText className="w-4 h-4" />
+                      Audit Log
+                    </TabsTrigger>
+                  </TabsList>
 
-                    {/* Passport ID */}
-                    <div className="bg-background rounded-lg p-4 border border-border">
-                      <p className="text-xs text-muted-foreground mb-2">PASSPORT ID</p>
-                      <p className="font-mono text-sm font-semibold break-all">{passport.id}</p>
-                    </div>
+                  {/* Passport Tab */}
+                  <TabsContent value="passport" className="space-y-4">
+                    <Card className="p-8 border-2 border-primary/30 bg-gradient-to-br from-primary/5 to-secondary/5">
+                      <div className="space-y-6">
+                        {/* Header */}
+                        <div className="flex items-start justify-between pb-6 border-b border-border">
+                          <div>
+                            <h3 className="text-2xl font-bold font-poppins mb-1">{passport.name}</h3>
+                            <p className="text-sm text-muted-foreground">Immutable Agent Passport</p>
+                          </div>
+                          <div className={`px-3 py-1 rounded-full text-xs font-semibold ${getRiskColor(passport.riskLevel)}`}>
+                            {passport.riskLevel.toUpperCase()} RISK
+                          </div>
+                        </div>
 
-                    {/* Owner & Status */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <p className="text-xs text-muted-foreground mb-2 flex items-center gap-1">
-                          <Eye className="w-3 h-3" /> OWNER
-                        </p>
-                        <p className="font-semibold">{passport.owner}</p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground mb-2 flex items-center gap-1">
-                          <Lock className="w-3 h-3" /> APPROVAL
-                        </p>
-                        <p className="font-semibold text-green-600">APPROVED</p>
-                      </div>
-                    </div>
+                        {/* Passport ID */}
+                        <div className="bg-background rounded-lg p-4 border border-border">
+                          <p className="text-xs text-muted-foreground mb-2">PASSPORT ID</p>
+                          <p className="font-mono text-sm font-semibold break-all">{passport.id}</p>
+                        </div>
 
-                    {/* Capabilities */}
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-3">CAPABILITIES</p>
-                      <div className="flex flex-wrap gap-2">
-                        {passport.capabilities.map((cap) => (
-                          <span key={cap} className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
-                            {cap}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+                        {/* Owner & Status */}
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <p className="text-xs text-muted-foreground mb-2 flex items-center gap-1">
+                              <Eye className="w-3 h-3" /> OWNER
+                            </p>
+                            <p className="font-semibold">{passport.owner}</p>
+                          </div>
+                          <div>
+                            <p className="text-xs text-muted-foreground mb-2 flex items-center gap-1">
+                              <Lock className="w-3 h-3" /> APPROVAL
+                            </p>
+                            <p className="font-semibold text-green-600">APPROVED</p>
+                          </div>
+                        </div>
 
-                    {/* Data Access */}
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-3">DATA ACCESS</p>
-                      <div className="flex flex-wrap gap-2">
-                        {passport.dataAccess.map((access) => (
-                          <span key={access} className="px-3 py-1 rounded-full bg-secondary/10 text-secondary text-xs font-medium">
-                            {access}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+                        {/* Capabilities */}
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-3">CAPABILITIES</p>
+                          <div className="flex flex-wrap gap-2">
+                            {passport.capabilities.map((cap) => (
+                              <span key={cap} className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
+                                {cap}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
 
-                    {/* Cost & Metrics */}
-                    <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border">
-                      <div>
-                        <p className="text-xs text-muted-foreground mb-2 flex items-center gap-1">
-                          <TrendingDown className="w-3 h-3" /> MONTHLY COST
-                        </p>
-                        <p className="text-2xl font-bold text-primary">${passport.costPerMonth}</p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground mb-2">CREATED</p>
-                        <p className="font-semibold">{passport.createdAt}</p>
-                      </div>
-                    </div>
+                        {/* Data Access */}
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-3">DATA ACCESS</p>
+                          <div className="flex flex-wrap gap-2">
+                            {passport.dataAccess.map((access) => (
+                              <span key={access} className="px-3 py-1 rounded-full bg-secondary/10 text-secondary text-xs font-medium">
+                                {access}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
 
-                    {/* Immutability Notice */}
-                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                      <p className="text-xs text-amber-700">
-                        <span className="font-semibold">🔐 Immutable Record:</span> This passport is cryptographically signed and cannot be altered retroactively. All changes are tracked in an audit log.
-                      </p>
-                    </div>
-                  </div>
-                </Card>
+                        {/* Cost & Metrics */}
+                        <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border">
+                          <div>
+                            <p className="text-xs text-muted-foreground mb-2 flex items-center gap-1">
+                              <TrendingDown className="w-3 h-3" /> MONTHLY COST
+                            </p>
+                            <p className="text-2xl font-bold text-primary">${passport.costPerMonth}</p>
+                          </div>
+                          <div>
+                            <p className="text-xs text-muted-foreground mb-2">CREATED</p>
+                            <p className="font-semibold">{passport.createdAt}</p>
+                          </div>
+                        </div>
+
+                        {/* Immutability Notice */}
+                        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                          <p className="text-xs text-amber-700">
+                            <span className="font-semibold">🔐 Immutable Record:</span> This passport is cryptographically signed and cannot be altered retroactively. All changes are tracked in an audit log.
+                          </p>
+                        </div>
+
+                        {/* Simulate Change Button */}
+                        <Button onClick={handleSimulateChange} variant="outline" className="w-full">
+                          Simulate a Change
+                        </Button>
+                      </div>
+                    </Card>
+                  </TabsContent>
+
+                  {/* Audit Log Tab */}
+                  <TabsContent value="audit" className="space-y-4">
+                    <AuditLogViewer logs={auditLogs} agentName={passport.name} />
+                  </TabsContent>
+                </Tabs>
               </>
             ) : (
               <Card className="p-8 border-2 border-dashed border-border bg-card/50 flex items-center justify-center min-h-96">
