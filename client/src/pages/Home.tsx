@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, Shield, TrendingDown, Eye, Lock, BarChart3 } 
 import { useState } from "react";
 import InteractiveDemo from "@/components/InteractiveDemo";
 import CaseStudyCarousel from "@/components/CaseStudyCarousel";
+import IntegrationsSection from "@/components/IntegrationsSection";
 
 export default function Home() {
   const [hoveredFeature, setHoveredFeature] = useState<number | null>(null);
@@ -23,6 +24,7 @@ export default function Home() {
             <a href="#crux" className="text-sm hover:text-primary transition-colors">The Crux</a>
             <a href="#demo" className="text-sm hover:text-primary transition-colors">Try Demo</a>
             <a href="#case-studies" className="text-sm hover:text-primary transition-colors">Case Studies</a>
+            <a href="#integrations" className="text-sm hover:text-primary transition-colors">Integrations</a>
             <a href="#cta" className="text-sm hover:text-primary transition-colors">Get Started</a>
             <Button variant="default" size="sm">Sign In</Button>
           </div>
@@ -266,6 +268,11 @@ export default function Home() {
       {/* Case Study Carousel Section */}
       <section id="case-studies" className="border-t border-border">
         <CaseStudyCarousel />
+      </section>
+
+      {/* Integrations Section */}
+      <section id="integrations" className="border-t border-border">
+        <IntegrationsSection />
       </section>
 
       {/* CTA Section */}
