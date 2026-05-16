@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 
 export default function Pricing() {
@@ -15,7 +14,8 @@ export default function Pricing() {
         "30-day retention",
         "Monthly billing"
       ],
-      cta: "Start Free Trial"
+      cta: "Start Free Trial",
+      gradient: "from-cyan-500 to-blue-600"
     },
     {
       name: "Pro",
@@ -31,7 +31,8 @@ export default function Pricing() {
         "Monthly or annual billing"
       ],
       cta: "Start Free Trial",
-      highlighted: true
+      highlighted: true,
+      gradient: "from-blue-500 to-purple-600"
     },
     {
       name: "Enterprise",
@@ -46,30 +47,31 @@ export default function Pricing() {
         "Advanced security",
         "Custom contracts"
       ],
-      cta: "Contact Sales"
+      cta: "Contact Sales",
+      gradient: "from-purple-500 to-pink-600"
     }
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
       {/* Navigation */}
-      <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
+      <nav className="sticky top-0 z-50 bg-slate-950/80 backdrop-blur-md border-b border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-gradient-to-br from-teal-500 to-cyan-500 rounded-lg flex items-center justify-center">
+            <div className="w-8 h-8 bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
               <span className="text-white font-bold text-sm">A</span>
             </div>
-            <span className="font-bold text-lg text-slate-900">AgentVault</span>
+            <span className="font-bold text-lg text-white">AgentVault</span>
           </div>
-          <Button variant="ghost" onClick={() => window.location.href = '/'}>Back to Home</Button>
+          <Button variant="ghost" onClick={() => window.location.href = '/'} className="text-slate-400 hover:text-white">Back to Home</Button>
         </div>
       </nav>
 
       {/* Header */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center space-y-4">
-          <h1 className="text-5xl font-bold text-slate-900">Simple, Transparent Pricing</h1>
-          <p className="text-xl text-slate-600">
+          <h1 className="text-5xl font-bold text-white">Simple, Transparent Pricing</h1>
+          <p className="text-xl text-slate-400">
             Choose the plan that fits your organization. All plans include a 30-day free trial.
           </p>
         </div>
@@ -80,65 +82,73 @@ export default function Pricing() {
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-3 gap-8">
             {plans.map((plan, i) => (
-              <Card
+              <div
                 key={i}
-                className={`flex flex-col transition-all ${
-                  plan.highlighted
-                    ? 'ring-2 ring-teal-500 shadow-2xl scale-105'
-                    : 'border-slate-200'
+                className={`relative flex flex-col transition-all duration-300 ${
+                  plan.highlighted ? 'md:scale-105' : ''
                 }`}
               >
                 {plan.highlighted && (
-                  <div className="bg-teal-50 border-b border-teal-200 px-6 py-2 text-center">
-                    <span className="text-sm font-semibold text-teal-700">Most Popular</span>
+                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                    <div className="bg-gradient-to-r from-cyan-500 to-blue-600 text-white px-4 py-1 rounded-full text-sm font-semibold">
+                      Most Popular
+                    </div>
                   </div>
                 )}
-                <CardHeader>
-                  <CardTitle className="text-2xl">{plan.name}</CardTitle>
-                  <p className="text-sm text-slate-600 mt-2">{plan.description}</p>
-                </CardHeader>
-                <CardContent className="flex-1 space-y-6">
-                  <div>
-                    {plan.price !== null ? (
-                      <>
-                        <span className="text-5xl font-bold text-slate-900">${plan.price}</span>
-                        <span className="text-slate-600 ml-2">/month</span>
-                      </>
-                    ) : (
-                      <span className="text-3xl font-bold text-slate-900">Custom Pricing</span>
-                    )}
-                  </div>
 
-                  <Button
-                    className={`w-full ${
-                      plan.highlighted
-                        ? 'bg-teal-600 hover:bg-teal-700 text-white'
-                        : 'bg-slate-100 hover:bg-slate-200 text-slate-900'
-                    }`}
-                    size="lg"
-                  >
-                    {plan.cta} <ArrowRight className="ml-2 w-4 h-4" />
-                  </Button>
+                <div className={`flex-1 rounded-2xl border transition-all duration-300 ${
+                  plan.highlighted
+                    ? 'border-cyan-500/50 bg-gradient-to-br from-slate-800/50 to-slate-900/50 shadow-2xl shadow-cyan-500/20'
+                    : 'border-slate-800 bg-slate-900/30 hover:border-slate-700'
+                }`}>
+                  <div className="p-8 space-y-6">
+                    <div>
+                      <h3 className="text-2xl font-bold text-white mb-2">{plan.name}</h3>
+                      <p className="text-sm text-slate-400">{plan.description}</p>
+                    </div>
 
-                  <div className="space-y-3">
-                    {plan.features.map((feature, j) => (
-                      <div key={j} className="flex items-start gap-3">
-                        <CheckCircle2 className="w-5 h-5 text-teal-600 flex-shrink-0 mt-0.5" />
-                        <span className="text-slate-700">{feature}</span>
-                      </div>
-                    ))}
+                    <div>
+                      {plan.price !== null ? (
+                        <>
+                          <span className="text-5xl font-bold text-white">${plan.price}</span>
+                          <span className="text-slate-400 ml-2">/month</span>
+                        </>
+                      ) : (
+                        <span className="text-3xl font-bold text-white">Custom Pricing</span>
+                      )}
+                    </div>
+
+                    <Button
+                      className={`w-full ${
+                        plan.highlighted
+                          ? 'bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white'
+                          : 'bg-slate-800 hover:bg-slate-700 text-white'
+                      }`}
+                      size="lg"
+                    >
+                      {plan.cta} <ArrowRight className="ml-2 w-4 h-4" />
+                    </Button>
+
+                    <div className="space-y-3 pt-4 border-t border-slate-800">
+                      {plan.features.map((feature, j) => (
+                        <div key={j} className="flex items-start gap-3">
+                          <CheckCircle2 className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
+                          <span className="text-slate-300">{feature}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
       {/* FAQ */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-50 border-t border-slate-200">
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-slate-900 to-slate-950">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl font-bold text-slate-900 mb-12 text-center">Frequently Asked Questions</h2>
+          <h2 className="text-3xl font-bold text-white mb-12 text-center">Frequently Asked Questions</h2>
           <div className="space-y-6">
             {[
               {
@@ -166,9 +176,9 @@ export default function Pricing() {
                 a: "Starter includes email support. Pro includes priority email and chat. Enterprise includes dedicated support."
               }
             ].map((item, i) => (
-              <div key={i} className="bg-white rounded-lg p-6 border border-slate-200">
-                <h3 className="font-semibold text-slate-900 mb-2">{item.q}</h3>
-                <p className="text-slate-600">{item.a}</p>
+              <div key={i} className="bg-slate-800/30 border border-slate-800 rounded-lg p-6 hover:border-slate-700 transition-colors">
+                <h3 className="font-semibold text-white mb-2">{item.q}</h3>
+                <p className="text-slate-400">{item.a}</p>
               </div>
             ))}
           </div>
@@ -178,23 +188,23 @@ export default function Pricing() {
       {/* CTA */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center space-y-8">
-          <h2 className="text-4xl font-bold text-slate-900">Ready to get started?</h2>
-          <p className="text-xl text-slate-600">
+          <h2 className="text-4xl font-bold text-white">Ready to get started?</h2>
+          <p className="text-xl text-slate-400">
             Join leading enterprises in taking control of their AI operations
           </p>
           <Button
             size="lg"
-            className="bg-teal-600 hover:bg-teal-700 text-white"
+            className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white group"
             onClick={() => window.location.href = '/demo'}
           >
-            Start Your Free Trial <ArrowRight className="ml-2 w-4 h-4" />
+            Start Your Free Trial <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Button>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto text-center text-sm text-slate-600">
+      <footer className="border-t border-slate-800 bg-slate-950 py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto text-center text-sm text-slate-400">
           <p>&copy; 2026 AgentVault. All rights reserved.</p>
         </div>
       </footer>

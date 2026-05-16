@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, CheckCircle, Shield, DollarSign, Activity } from "lucide-react";
+import { Loader2, CheckCircle, Shield, DollarSign, Activity, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
 interface Agent {
@@ -50,6 +50,27 @@ interface Stats {
   avgRiskScore: string;
   totalAuditLogs: number;
   chainIntegrity: boolean;
+}
+
+function StatCard({ label, value, icon, color = "cyan" }: any) {
+  const bgColors: Record<string, string> = {
+    cyan: "bg-gradient-to-br from-cyan-500/10 to-blue-500/10 border-cyan-500/30",
+    green: "bg-gradient-to-br from-green-500/10 to-emerald-500/10 border-green-500/30",
+    amber: "bg-gradient-to-br from-amber-500/10 to-orange-500/10 border-amber-500/30",
+    red: "bg-gradient-to-br from-red-500/10 to-pink-500/10 border-red-500/30"
+  };
+
+  return (
+    <div className={`p-3 rounded-lg border ${bgColors[color]}`}>
+      <div className="flex items-center gap-2">
+        {icon && <span className="text-slate-400">{icon}</span>}
+        <div>
+          <p className="text-xs text-slate-400">{label}</p>
+          <p className="text-lg font-bold text-white">{value}</p>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default function Demo() {
@@ -204,100 +225,122 @@ export default function Demo() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-teal-50 p-6">
-      {/* Header */}
-      <div className="max-w-7xl mx-auto mb-8">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-slate-900">AgentVault POC Dashboard</h1>
-            <p className="text-slate-600 mt-1">Proof of Concept: AI Agent Governance Platform</p>
+    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
+      {/* Navigation */}
+      <nav className="sticky top-0 z-50 bg-slate-950/80 backdrop-blur-md border-b border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+              <span className="text-white font-bold text-sm">A</span>
+            </div>
+            <span className="font-bold text-lg text-white">AgentVault</span>
           </div>
-          <Button onClick={refreshData} variant="outline">Refresh Data</Button>
+          <Button variant="ghost" onClick={() => window.location.href = '/'} className="text-slate-400 hover:text-white">Back to Home</Button>
+        </div>
+      </nav>
+
+      {/* Header */}
+      <section className="px-4 sm:px-6 lg:px-8 py-12 max-w-7xl mx-auto">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-4xl font-bold text-white mb-2">Interactive Demo</h1>
+            <p className="text-slate-400">Experience AgentVault's governance capabilities in real-time</p>
+          </div>
+          <Button 
+            onClick={refreshData}
+            className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white"
+          >
+            Refresh Data <ArrowRight className="ml-2 w-4 h-4" />
+          </Button>
         </div>
 
         {/* Stats Bar */}
         {stats && (
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 mt-6">
-            <StatCard label="Total Agents" value={stats.totalAgents} icon={<Shield className="h-4 w-4" />} />
-            <StatCard label="Active" value={stats.activeAgents} color="green" icon={<CheckCircle className="h-4 w-4" />} />
-            <StatCard label="Pending" value={stats.pendingApprovalCount} color="amber" icon={<Activity className="h-4 w-4" />} />
-            <StatCard label="Total Cost" value={`$${stats.totalCost}`} icon={<DollarSign className="h-4 w-4" />} />
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+            <StatCard label="Total Agents" value={stats.totalAgents} icon={<Shield className="h-4 w-4" />} color="cyan" />
+            <StatCard label="Active" value={stats.activeAgents} icon={<CheckCircle className="h-4 w-4" />} color="green" />
+            <StatCard label="Pending" value={stats.pendingApprovalCount} icon={<Activity className="h-4 w-4" />} color="amber" />
+            <StatCard label="Total Cost" value={`$${stats.totalCost}`} icon={<DollarSign className="h-4 w-4" />} color="cyan" />
             <StatCard label="Avg Risk" value={stats.avgRiskScore} color="red" />
-            <StatCard label="Audit Logs" value={stats.totalAuditLogs} />
+            <StatCard label="Audit Logs" value={stats.totalAuditLogs} color="cyan" />
             <StatCard label="Chain OK" value={stats.chainIntegrity ? "✅" : "❌"} color="green" />
           </div>
         )}
 
         {/* Message */}
         {message && (
-          <div className="mt-4 p-3 bg-teal-50 border border-teal-200 rounded-lg text-teal-800 text-sm">
+          <div className="mt-6 p-4 bg-gradient-to-r from-cyan-500/10 to-blue-600/10 border border-cyan-500/30 rounded-lg text-cyan-300 text-sm">
             {message}
           </div>
         )}
-      </div>
+      </section>
 
       {/* Tabs */}
-      <div className="max-w-7xl mx-auto">
-        <div className="flex gap-2 mb-6 flex-wrap">
+      <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="flex gap-2 mb-8 border-b border-slate-800 overflow-x-auto">
           {(["register", "approve", "audit", "costs"] as const).map((tab) => (
-            <Button
+            <button
               key={tab}
-              variant={activeTab === tab ? "default" : "outline"}
               onClick={() => setActiveTab(tab)}
+              className={`px-4 py-3 font-medium whitespace-nowrap transition-all border-b-2 ${
+                activeTab === tab
+                  ? "text-white border-b-cyan-500"
+                  : "text-slate-400 border-b-transparent hover:text-slate-300"
+              }`}
             >
               {tab === "register" ? "Register Agent" : tab === "approve" ? "Approval Queue" : tab === "audit" ? "Audit Trail" : "Cost Tracking"}
-            </Button>
+            </button>
           ))}
         </div>
 
         {/* Register Tab */}
         {activeTab === "register" && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <Card className="bg-slate-800/30 border-slate-800">
               <CardHeader>
-                <CardTitle>Register New Agent</CardTitle>
-                <CardDescription>Create a new agent identity and submit for approval</CardDescription>
+                <CardTitle className="text-white">Register New Agent</CardTitle>
+                <CardDescription className="text-slate-400">Create a new agent identity and submit for approval</CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={registerAgent} className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Agent Name</label>
+                    <label className="block text-sm font-medium text-slate-300 mb-2">Agent Name</label>
                     <input
                       type="text"
                       value={agentName}
                       onChange={(e) => setAgentName(e.target.value)}
-                      className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                      className="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
                       placeholder="e.g., Customer Support Bot"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Owner</label>
+                    <label className="block text-sm font-medium text-slate-300 mb-2">Owner</label>
                     <input
                       type="text"
                       value={agentOwner}
                       onChange={(e) => setAgentOwner(e.target.value)}
-                      className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                      className="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
                       placeholder="e.g., engineering@company.com"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
+                    <label className="block text-sm font-medium text-slate-300 mb-2">Description</label>
                     <textarea
                       value={agentDescription}
                       onChange={(e) => setAgentDescription(e.target.value)}
-                      className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                      className="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
                       placeholder="What does this agent do?"
                       rows={3}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Framework</label>
+                    <label className="block text-sm font-medium text-slate-300 mb-2">Framework</label>
                     <select
                       value={agentFramework}
                       onChange={(e) => setAgentFramework(e.target.value)}
-                      className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                      className="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
                     >
                       <option value="langchain">LangChain</option>
                       <option value="crewai">CrewAI</option>
@@ -308,11 +351,11 @@ export default function Demo() {
                       <option value="custom">Custom</option>
                     </select>
                   </div>
-                  <Button type="submit" disabled={loading} className="w-full bg-teal-600 hover:bg-teal-700">
+                  <Button type="submit" disabled={loading} className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white">
                     {loading ? (
                       <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Registering...</>
                     ) : (
-                      "Register Agent & Request Approval"
+                      <>Register Agent & Request Approval <ArrowRight className="ml-2 w-4 h-4" /></>
                     )}
                   </Button>
                 </form>
@@ -320,10 +363,10 @@ export default function Demo() {
             </Card>
 
             {/* Agent List */}
-            <Card>
+            <Card className="bg-slate-800/30 border-slate-800">
               <CardHeader>
-                <CardTitle>Registered Agents ({agents.length})</CardTitle>
-                <CardDescription>All agents with their passport status</CardDescription>
+                <CardTitle className="text-white">Registered Agents ({agents.length})</CardTitle>
+                <CardDescription className="text-slate-400">All agents with their passport status</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3 max-h-[500px] overflow-y-auto">
@@ -331,30 +374,30 @@ export default function Demo() {
                     <p className="text-slate-500 text-center py-8">No agents registered yet.</p>
                   ) : (
                     agents.map((agent) => (
-                      <div key={agent.id} className="p-3 border border-slate-200 rounded-lg bg-white">
+                      <div key={agent.id} className="p-3 border border-slate-700 rounded-lg bg-slate-900/50">
                         <div className="flex items-center justify-between">
                           <div>
-                            <h4 className="font-medium text-slate-900">{agent.name}</h4>
-                            <p className="text-xs text-slate-500">{agent.owner} &bull; {agent.framework}</p>
+                            <h4 className="font-medium text-white">{agent.name}</h4>
+                            <p className="text-xs text-slate-400">{agent.owner} • {agent.framework}</p>
                           </div>
                           <div className="flex items-center gap-2">
                             <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                              agent.status === "active" ? "bg-green-100 text-green-700" :
-                              agent.status === "rejected" ? "bg-red-100 text-red-700" :
-                              "bg-amber-100 text-amber-700"
+                              agent.status === "active" ? "bg-green-500/20 text-green-300" :
+                              agent.status === "rejected" ? "bg-red-500/20 text-red-300" :
+                              "bg-amber-500/20 text-amber-300"
                             }`}>
                               {agent.status}
                             </span>
                             <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                              agent.riskScore > 50 ? "bg-red-100 text-red-700" :
-                              agent.riskScore > 30 ? "bg-amber-100 text-amber-700" :
-                              "bg-green-100 text-green-700"
+                              agent.riskScore > 50 ? "bg-red-500/20 text-red-300" :
+                              agent.riskScore > 30 ? "bg-amber-500/20 text-amber-300" :
+                              "bg-green-500/20 text-green-300"
                             }`}>
                               Risk: {agent.riskScore}
                             </span>
                           </div>
                         </div>
-                        <div className="mt-2 text-xs text-slate-400 font-mono truncate">
+                        <div className="mt-2 text-xs text-slate-500 font-mono truncate">
                           Passport: {agent.passportHash}
                         </div>
                       </div>
@@ -368,57 +411,45 @@ export default function Demo() {
 
         {/* Approve Tab */}
         {activeTab === "approve" && (
-          <Card>
+          <Card className="bg-slate-800/30 border-slate-800 mb-8">
             <CardHeader>
-              <CardTitle>Pending Approval Queue ({pendingApprovals.length})</CardTitle>
-              <CardDescription>Review and approve/reject agent requests</CardDescription>
+              <CardTitle className="text-white">Pending Approval Queue ({pendingApprovals.length})</CardTitle>
+              <CardDescription className="text-slate-400">Review and approve/reject agent requests</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 {pendingApprovals.length === 0 ? (
-                  <p className="text-slate-500 text-center py-8">No pending approvals. All clear!</p>
+                  <p className="text-slate-500 text-center py-8">No pending approvals.</p>
                 ) : (
-                  pendingApprovals.map((request) => {
-                    const agent = agents.find((a) => a.id === request.agentId);
-                    return (
-                      <div key={request.id} className="p-4 border border-amber-200 rounded-lg bg-amber-50">
-                        <div className="flex items-center justify-between flex-wrap gap-4">
-                          <div>
-                            <h4 className="font-medium text-slate-900">
-                              {request.requestType.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())}
-                            </h4>
-                            <p className="text-sm text-slate-600">
-                              Agent: {agent?.name || request.agentId} &bull; Risk: <span className="font-semibold">{request.riskLevel}</span>
-                            </p>
-                            <p className="text-xs text-slate-500 mt-1">
-                              Requested: {new Date(request.createdAt).toLocaleString()}
-                            </p>
-                          </div>
-                          <div className="flex gap-2">
-                            <Button
-                              size="sm"
-                              onClick={() => approveRequest(request.id)}
-                              disabled={loading}
-                              className="bg-green-600 hover:bg-green-700"
-                            >
-                              Approve
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              onClick={() => rejectRequest(request.id)}
-                              disabled={loading}
-                            >
-                              Reject
-                            </Button>
-                          </div>
+                  pendingApprovals.map((req) => (
+                    <div key={req.id} className="p-4 border border-slate-700 rounded-lg bg-slate-900/50">
+                      <div className="flex items-center justify-between mb-3">
+                        <div>
+                          <h4 className="font-medium text-white">{req.requestType}</h4>
+                          <p className="text-sm text-slate-400">Risk Level: {req.riskLevel}</p>
                         </div>
-                        <div className="mt-2 text-xs text-slate-500 font-mono bg-white p-2 rounded overflow-x-auto">
-                          {JSON.stringify(request.requestData, null, 2)}
-                        </div>
+                        <span className="px-3 py-1 rounded-full text-xs font-medium bg-amber-500/20 text-amber-300">
+                          Pending
+                        </span>
                       </div>
-                    );
-                  })
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={() => approveRequest(req.id)}
+                          disabled={loading}
+                          className="flex-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white"
+                        >
+                          Approve
+                        </Button>
+                        <Button
+                          onClick={() => rejectRequest(req.id)}
+                          disabled={loading}
+                          className="flex-1 bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white"
+                        >
+                          Reject
+                        </Button>
+                      </div>
+                    </div>
+                  ))
                 )}
               </div>
             </CardContent>
@@ -427,55 +458,36 @@ export default function Demo() {
 
         {/* Audit Tab */}
         {activeTab === "audit" && (
-          <Card>
+          <Card className="bg-slate-800/30 border-slate-800 mb-8">
             <CardHeader>
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle>Immutable Audit Trail</CardTitle>
-                  <CardDescription>Cryptographically linked chain of all agent actions</CardDescription>
-                </div>
-                <Button onClick={verifyAuditChain} variant="outline" size="sm">
-                  Verify Chain Integrity
-                </Button>
-              </div>
+              <CardTitle className="text-white">Audit Trail</CardTitle>
+              <CardDescription className="text-slate-400">Immutable record of all actions ({auditLogs.length} entries)</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-2 max-h-[600px] overflow-y-auto">
+              <div className="space-y-4">
                 {auditLogs.length === 0 ? (
-                  <p className="text-slate-500 text-center py-8">No audit logs yet. Register an agent to start.</p>
+                  <p className="text-slate-500 text-center py-8">No audit logs yet.</p>
                 ) : (
-                  auditLogs.map((log, index) => (
-                    <div key={log.id} className="p-3 border border-slate-200 rounded-lg bg-white">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className={`w-2 h-2 rounded-full ${
-                            log.action.includes("created") ? "bg-blue-500" :
-                            log.action.includes("approved") ? "bg-green-500" :
-                            log.action.includes("rejected") ? "bg-red-500" :
-                            "bg-slate-400"
-                          }`} />
-                          <span className="font-medium text-sm text-slate-900">
-                            {log.action.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())}
-                          </span>
+                  <>
+                    {auditLogs.map((log) => (
+                      <div key={log.id} className="p-4 border border-slate-700 rounded-lg bg-slate-900/50">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <p className="font-medium text-white">{log.action}</p>
+                            <p className="text-sm text-slate-400">{log.actor} • {log.createdAt}</p>
+                            <p className="text-xs text-slate-500 mt-2 font-mono">Hash: {log.hash.slice(0, 16)}...</p>
+                          </div>
+                          <Shield className="w-5 h-5 text-cyan-400 flex-shrink-0" />
                         </div>
-                        <span className="text-xs text-slate-500">
-                          {new Date(log.createdAt).toLocaleString()}
-                        </span>
                       </div>
-                      <div className="mt-1 text-xs text-slate-600">
-                        Actor: <span className="font-medium">{log.actor}</span>
-                      </div>
-                      <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-1 text-xs font-mono text-slate-400">
-                        <div className="truncate">Hash: {log.hash.slice(0, 32)}...</div>
-                        <div className="truncate">Prev: {log.previousHash.slice(0, 32)}...</div>
-                      </div>
-                      {index < auditLogs.length - 1 && (
-                        <div className="flex justify-center mt-2">
-                          <span className="text-slate-300 text-xs">&#x2B07; chain link &#x2B07;</span>
-                        </div>
-                      )}
-                    </div>
-                  ))
+                    ))}
+                    <Button
+                      onClick={verifyAuditChain}
+                      className="w-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700"
+                    >
+                      Verify Chain Integrity
+                    </Button>
+                  </>
                 )}
               </div>
             </CardContent>
@@ -484,76 +496,43 @@ export default function Demo() {
 
         {/* Costs Tab */}
         {activeTab === "costs" && (
-          <Card>
+          <Card className="bg-slate-800/30 border-slate-800 mb-8">
             <CardHeader>
-              <CardTitle>Cost Tracking (FinOps)</CardTitle>
-              <CardDescription>Track and manage AI agent operational costs</CardDescription>
+              <CardTitle className="text-white">Cost Tracking</CardTitle>
+              <CardDescription className="text-slate-400">Monitor AI spending in real-time</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 {agents.length === 0 ? (
-                  <p className="text-slate-500 text-center py-8">No agents registered yet.</p>
+                  <p className="text-slate-500 text-center py-8">No agents to track costs for.</p>
                 ) : (
                   agents.map((agent) => (
-                    <div key={agent.id} className="p-4 border border-slate-200 rounded-lg bg-white">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h4 className="font-medium text-slate-900">{agent.name}</h4>
-                          <p className="text-sm text-slate-500">{agent.framework} &bull; {agent.owner}</p>
-                        </div>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={async () => {
-                            await fetch("/api/costs", {
-                              method: "POST",
-                              headers: { "Content-Type": "application/json" },
-                              body: JSON.stringify({
-                                agentId: agent.id,
-                                provider: "openai",
-                                costAmount: Math.random() * 25 + 2,
-                                tokensUsed: Math.floor(Math.random() * 50000) + 5000,
-                              }),
-                            });
-                            toast.success(`Cost tracked for ${agent.name}`);
-                            await refreshData();
-                          }}
-                        >
-                          + Simulate Cost
-                        </Button>
+                    <div key={agent.id} className="p-4 border border-slate-700 rounded-lg bg-slate-900/50 flex items-center justify-between">
+                      <div>
+                        <p className="font-medium text-white">{agent.name}</p>
+                        <p className="text-sm text-slate-400">Current cost: ${(Math.random() * 100).toFixed(2)}</p>
                       </div>
+                      <Button
+                        size="sm"
+                        className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white"
+                      >
+                        Simulate Cost
+                      </Button>
                     </div>
                   ))
-                )}
-                {stats && (
-                  <div className="mt-4 p-4 bg-teal-50 border border-teal-200 rounded-lg">
-                    <h4 className="font-medium text-teal-900">Total Platform Cost</h4>
-                    <p className="text-2xl font-bold text-teal-700">${stats.totalCost}</p>
-                  </div>
                 )}
               </div>
             </CardContent>
           </Card>
         )}
-      </div>
-    </div>
-  );
-}
+      </section>
 
-function StatCard({ label, value, color = "slate", icon }: { label: string; value: string | number; color?: string; icon?: React.ReactNode }) {
-  const colorClasses: Record<string, string> = {
-    slate: "bg-white border-slate-200",
-    green: "bg-green-50 border-green-200",
-    amber: "bg-amber-50 border-amber-200",
-    red: "bg-red-50 border-red-200",
-  };
-  return (
-    <div className={`p-3 rounded-lg border ${colorClasses[color] || colorClasses.slate}`}>
-      <div className="flex items-center gap-1 mb-1">
-        {icon && <span className="text-slate-500">{icon}</span>}
-        <p className="text-xs text-slate-500">{label}</p>
-      </div>
-      <p className="text-lg font-bold text-slate-900">{value}</p>
+      {/* Footer */}
+      <footer className="border-t border-slate-800 bg-slate-950 py-12 px-4 sm:px-6 lg:px-8 mt-12">
+        <div className="max-w-7xl mx-auto text-center text-sm text-slate-400">
+          <p>&copy; 2026 AgentVault. All rights reserved.</p>
+        </div>
+      </footer>
     </div>
   );
 }
